@@ -1,255 +1,125 @@
-\documentclass[12pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[brazil]{babel}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{geometry}
-\usepackage{enumitem}
-\usepackage{booktabs}
-\usepackage{hyperref}
+# Análise do Tratamento Materno da Sífilis em Casos de Sífilis Congênita no Piauí (2015–2025)
 
-\geometry{top=2.5cm,bottom=2.5cm,left=2cm,right=2cm}
+## Sobre o projeto
+Este projeto analisa a adequação do tratamento materno nos casos notificados de sífilis congênita no estado do Piauí, utilizando dados do Sistema de Informação de Agravos de Notificação (SINAN), disponibilizados pelo DATASUS. O estudo investiga se o diagnóstico da sífilis durante o pré-natal é acompanhado pela realização do tratamento materno adequado, além de avaliar a evolução temporal dessa proporção.
 
-\title{\textbf{Roteiro Passo a Passo: Intervalo de Confian\c{c}a Aproximado e TRVG Aproximado (1 Amostra) com Exemplos}}
-\author{Guia de Estudo -- Infer\^encia Estat\'istica}
-\date{}
+A pesquisa foi desenvolvida em **R**, aplicando métodos estatísticos descritivos e não paramétricos.
 
-\begin{document}
-\maketitle
+---
 
-\section{Intervalo de Confian\c{c}a Aproximado (Baseado no EMV)}
+## Objetivo
+Analisar a adequação do tratamento materno segundo o momento do diagnóstico e investigar a tendência temporal da proporção de tratamentos adequados entre as gestantes diagnosticadas durante o pré-natal.
 
-Seja $X_1, X_2, \dots, X_n$ uma amostra aleat\'oria com densidade ou fun\c{c}\~ao de massa $f(x;\theta)$, $\theta \in \Theta \subset \mathbb{R}$. Para construir um IC aproximado de n\'ivel $1-\gamma$:
+---
 
-\begin{enumerate}[label=\textbf{Passo \arabic*:}]
-    \item \textbf{Escrever a verossimilhan\c{c}a e a log-verossimilhan\c{c}a:}
-    \[
-        L(\theta) = \prod_{i=1}^{n} f(X_i;\theta), \qquad
-        \ell(\theta) = \ln L(\theta) = \sum_{i=1}^{n} \ln f(X_i;\theta).
-    \]
+## Fonte dos dados
+* **Fonte:** SINAN / DATASUS
+* **Abrangência geográfica:** Estado do Piauí
+* **Período geral:** 2015–2025
+* **Período da análise temporal:** 2015–2024
+* **Delineamento:** Estudo observacional, retrospectivo, descritivo e quantitativo
 
-    \item \textbf{Encontrar o EMV $\hat{\theta}$:}
-    Resolva $\ell'(\theta) = 0$ (e verifique $\ell''(\hat{\theta}) < 0$, ou analise o suporte quando houver depend\^encia de $\theta$):
-    \[
-        \left.\frac{\partial \ell(\theta)}{\partial \theta}\right|_{\theta=\hat{\theta}} = 0.
-    \]
+> **Nota:** Os registros analisados referem-se às notificações de casos de sífilis congênita, não representando a totalidade das gestantes diagnosticadas com sífilis no estado.
 
-    \item \textbf{Calcular a Informa\c{c}\~ao de Fisher:}
-    Para uma observa\c{c}\~ao (sob condi\c{c}\~oes de regularidade):
-    \[
-        I_1(\theta) = -\mathbb{E}_\theta\!\left[\frac{\partial^2}{\partial \theta^2}\ln f(X;\theta)\right]
-        = \mathbb{E}_\theta\!\left[\left(\frac{\partial}{\partial \theta}\ln f(X;\theta)\right)^2\right].
-    \]
-    Para a amostra de tamanho $n$:
-    \[
-        I_n(\theta) = n\,I_1(\theta).
-    \]
+---
 
-    \item \textbf{Padronizar o EMV para a Normal Padr\~ao $\mathcal{N}(0,1)$:}
-    Como assintoticamente $\hat{\theta} \stackrel{a}{\sim} \mathcal{N}\!\left(\theta,\; [I_n(\theta)]^{-1}\right)$, ao padronizar e substituir $\theta$ por $\hat{\theta}$ na vari\^ancia assint\'otica, obtemos:
-    \[
-        Z = \frac{\hat{\theta} - \theta}{\sqrt{[I_n(\hat{\theta})]^{-1}}} \stackrel{a}{\sim} \mathcal{N}(0,1).
-    \]
+## Metodologia
 
-    \item \textbf{Isolar $\theta$ e montar o IC aproximado de n\'ivel $1-\gamma$:}
-    Usando a probabilidade aproximada $\mathbb{P}\!\left(-z_{1-\gamma/2} \le Z \le z_{1-\gamma/2}\right) \approx 1 - \gamma$:
-    \begin{align*}
-        -z_{1-\gamma/2} &\le \frac{\hat{\theta} - \theta}{\sqrt{[I_n(\hat{\theta})]^{-1}}} \le z_{1-\gamma/2} \\
-        \hat{\theta} - z_{1-\gamma/2}\sqrt{[I_n(\hat{\theta})]^{-1}} &\le \theta \le \hat{\theta} + z_{1-\gamma/2}\sqrt{[I_n(\hat{\theta})]^{-1}}.
-    \end{align*}
-    Logo:
-    \[
-        \mathrm{IC}_{1-\gamma}(\theta) = \left[\, \hat{\theta} - z_{1-\gamma/2}\sqrt{[I_n(\hat{\theta})]^{-1}} \;;\; \hat{\theta} + z_{1-\gamma/2}\sqrt{[I_n(\hat{\theta})]^{-1}} \,\right],
-    \]
-    onde $\Phi(z_{1-\gamma/2}) = 1 - \gamma/2$.
-\end{enumerate}
+### 1. Tratamento e organização dos dados
+Os dados foram importados, limpos e organizados em **R**. Selecionaram-se as variáveis referentes ao ano da notificação, ao momento do diagnóstico materno, à classificação do tratamento materno e ao município de residência. Os registros classificados como ignorados ou sem informação válida foram tratados conforme os critérios específicos definidos para cada etapa analítica.
 
-\section{Teste da Raz\~ao de Verossimilhan\c{c}a Generalizado Aproximado (1 Amostra)}
+### 2. Análise descritiva
+Foram calculadas frequências absolutas e relativas dos tratamentos adequados, inadequados e não realizados segundo o momento do diagnóstico materno, permitindo descrever a distribuição da assistência registrada.
 
-Considere testar $H_0: \theta \in \Theta_0$ contra $H_1: \theta \in \Theta \setminus \Theta_0$, com $\Theta_0 \subset \Theta$.
+### 3. Análise de tendência temporal
+A avaliação temporal restringiu-se ao período de **2015 a 2024** e às mães cujo diagnóstico foi realizado durante o pré-natal. O ano de **2025** foi excluído dessa etapa por apresentar dados parciais (sujeitos a atualização e subnotificação recente). Para cada ano, calculou-se a proporção de tratamentos adequados entre os registros com informação válida sobre o tratamento.
 
-\begin{enumerate}[label=\textbf{Passo \arabic*:}]
-    \item \textbf{Definir a estat\'istica TRVG $\Lambda(\mathbf{X})$:}
-    \[
-        \Lambda(\mathbf{X}) = \frac{\sup_{\theta \in \Theta_0} L(\theta;\mathbf{X})}{\sup_{\theta \in \Theta} L(\theta;\mathbf{X})}, \qquad 0 \le \Lambda(\mathbf{X}) \le 1.
-    \]
+* **Teste de Mann-Kendall:** Utilizado para avaliar a presença de tendência monotônica (crescente ou decrescente) nos percentuais anuais de tratamento adequado, adotando-se nível de significância de $\alpha = 5\%$:
+  * $H_0$: Não há tendência monotônica na série temporal.
+  * $H_1$: Existe tendência monotônica na série temporal.
+* **Inclinação de Sen (*Sen's slope*):** Empregada para estimar a direção e a magnitude da variação anual típica da série, expressa em pontos percentuais por ano.
 
-    \item \textbf{Determinar os m\'aximos irrestrito e restrito:}
-    \begin{itemize}
-        \item No espa\c{c}o completo $\Theta$: maximize $\ell(\theta)$ em $\hat{\theta} = \arg\max_{\theta \in \Theta} \ell(\theta)$.
-        \item Sob $H_0$ ($\Theta_0$): maximize $\ell(\theta)$ em $\hat{\theta}_0 = \arg\max_{\theta \in \Theta_0} \ell(\theta)$ (se $H_0:\theta=\theta_0$ for simples, $\hat{\theta}_0 = \theta_0$).
-    \end{itemize}
+---
 
-    \item \textbf{Calcular $-2\ln \Lambda(\mathbf{X})$:}
-    Usando $\ell(\theta) = \ln L(\theta)$:
-    \[
-        -2\ln \Lambda(\mathbf{X}) = -2\big[\ell(\hat{\theta}_0) - \ell(\hat{\theta})\big] = 2\big[\ell(\hat{\theta}) - \ell(\hat{\theta}_0)\big].
-    \]
-    Simplifique algebricamente usando as equa\c{c}\~oes de escore e somat\'orios amostrais.
+## Resultados
 
-    \item \textbf{Aplicar o Teorema de Wilks e escrever a Regi\~ao Cr\'itica (RC):}
-    Sob $H_0$ (e condi\c{c}\~oes de regularidade), se $\Theta_0$ imp\~oe $r$ restri\c{c}\~oes independentes (graus de liberdade), ent\~ao:
-    \[
-        -2\ln \Lambda(\mathbf{X}) \stackrel{a}{\sim} \chi^2_r.
-    \]
-    Como valores pequenos de $\Lambda(\mathbf{X})$ correspondem a valores grandes de $-2\ln \Lambda(\mathbf{X})$, a regi\~ao cr\'itica aproximada de n\'ivel $\gamma$ \'e:
-    \[
-        \mathrm{RC} = \left\{\, \mathbf{x} \;:\; -2\ln \Lambda(\mathbf{x}) > \chi^2_{r,\,1-\gamma} \,\right\}.
-    \]
-\end{enumerate}
+### Tratamento materno segundo o momento do diagnóstico
+A análise descritiva evidenciou elevada frequência de tratamento inadequado ou não realizado entre os casos notificados de sífilis congênita. Entre as mães diagnosticadas durante o pré-natal, apenas **5,9%** receberam tratamento adequado, demonstrando que a detecção oportuna da infecção não tem se traduzido, na mesma proporção, em manejo terapêutico adequado.
 
-\section{Exemplo 1: Distribui\c{c}\~ao Weibull (Forma Conhecida)}
+### Evolução temporal do tratamento adequado (2015–2024)
+Os percentuais anuais de tratamento materno adequado entre as gestantes diagnosticadas durante o pré-natal foram:
 
-Seja $X_1, \dots, X_n$ amostra aleat\'oria de $\mathrm{Weibull}(k, \lambda)$, com forma $k > 0$ conhecida e escala $\lambda > 0$ desconhecida:
-\[
-    f(x;\lambda) = \frac{k}{\lambda}\left(\frac{x}{\lambda}\right)^{k-1}\exp\!\left[-\left(\frac{x}{\lambda}\right)^k\right], \qquad x > 0, \quad \lambda > 0.
-\]
+| Ano | Tratamento adequado (%) |
+| :---: | :---: |
+| 2015 | 1,9% |
+| 2016 | 2,4% |
+| 2017 | 4,4% |
+| 2018 | 6,2% |
+| 2019 | 10,7% |
+| 2020 | 8,2% |
+| 2021 | 4,7% |
+| 2022 | 8,0% |
+| 2023 | 5,4% |
+| 2024 | 7,1% |
 
-\subsection*{Parte A: EMV, Informa\c{c}\~ao de Fisher e IC Aproximado para $\lambda$}
+A série apresentou oscilações expressivas ao longo do decênio, atingindo o pico de **10,7%** em 2019, seguido de retração em 2020–2021 e recuperação parcial nos anos subsequentes.
 
-\begin{enumerate}
-    \item \textbf{Log-verossimilhan\c{c}a:}
-    \begin{align*}
-        \ell(\lambda) &= \sum_{i=1}^n \left[\ln k - k\ln\lambda + (k-1)\ln X_i - \lambda^{-k} X_i^k\right] \\
-        &= n\ln k - nk\ln\lambda + (k-1)\sum_{i=1}^n \ln X_i - \lambda^{-k}\sum_{i=1}^n X_i^k.
-    \end{align*}
+### Resultados dos testes de tendência
+* **Estatística $\tau$ de Mann-Kendall:** $0{,}42$
+* **Valor-$p$:** $0{,}108$
+* **Inclinação de Sen:** $+0{,}47$ ponto percentual por ano
+* **Nível de significância:** $5\%$
 
-    \item \textbf{EMV de $\lambda$:}
-    \begin{align*}
-        \frac{\partial \ell(\lambda)}{\partial \lambda} &= -\frac{nk}{\lambda} + k\lambda^{-k-1}\sum_{i=1}^n X_i^k = 0 \\
-        \frac{nk}{\lambda} &= \frac{k}{\lambda^{k+1}}\sum_{i=1}^n X_i^k \\
-        \hat{\lambda}^k &= \frac{1}{n}\sum_{i=1}^n X_i^k \implies \hat{\lambda} = \left(\frac{1}{n}\sum_{i=1}^n X_i^k\right)^{1/k}.
-    \end{align*}
-    Como $\frac{\partial^2 \ell}{\partial \lambda^2} = \frac{nk}{\lambda^2} - k(k+1)\lambda^{-k-2}\sum X_i^k$, avaliado em $\hat{\lambda}$ (onde $\sum X_i^k = n\hat{\lambda}^k$):
-    \[
-        \ell''(\hat{\lambda}) = \frac{nk}{\hat{\lambda}^2} - \frac{k(k+1)n\hat{\lambda}^k}{\hat{\lambda}^{k+2}} = -\frac{nk^2}{\hat{\lambda}^2} < 0.
-    \]
+O teste de Mann-Kendall não indicou evidência estatística suficiente para rejeitar $H_0$ ($p = 0{,}108 > 0{,}05$), não se confirmando tendência monotônica estatisticamente significativa no período. Embora a inclinação de Sen sugira um acréscimo mediano estimado de $+0{,}47$ ponto percentual ao ano, a instabilidade da série impede afirmar uma melhora sustentada.
 
-    \item \textbf{Informa\c{c}\~ao de Fisher:}
-    Para uma observa\c{c}\~ao, $\frac{\partial^2}{\partial \lambda^2}\ln f(X;\lambda) = \frac{k}{\lambda^2} - k(k+1)\lambda^{-k-2}X^k$. Como $X^k/\lambda^k \sim \mathrm{Exp}(1)$, $\mathbb{E}_\lambda[X^k] = \lambda^k$, logo:
-    \begin{align*}
-        I_1(\lambda) &= -\mathbb{E}_\lambda\!\left[\frac{k}{\lambda^2} - k(k+1)\lambda^{-k-2}X^k\right] \\
-        &= -\frac{k}{\lambda^2} + \frac{k(k+1)}{\lambda^2} = \frac{k^2}{\lambda^2},
-    \end{align*}
-    e para a amostra de tamanho $n$:
-    \[
-        I_n(\lambda) = n\,I_1(\lambda) = \frac{nk^2}{\lambda^2}.
-    \]
+---
 
-    \item \textbf{Padroniza\c{c}\~ao para $\mathcal{N}(0,1)$ e IC aproximado de n\'ivel $1-\gamma$:}
-    Como $[I_n(\lambda)]^{-1} = \frac{\lambda^2}{nk^2}$, padronizando $\hat{\lambda}$ e substituindo $\lambda$ por $\hat{\lambda}$ no denominador:
-    \[
-        Z = \frac{\hat{\lambda} - \lambda}{\sqrt{\frac{\hat{\lambda}^2}{nk^2}}} = \frac{\hat{\lambda} - \lambda}{\frac{\hat{\lambda}}{k\sqrt{n}}} \stackrel{a}{\sim} \mathcal{N}(0,1).
-    \]
-    Isolando $\lambda$ entre $-z_{1-\gamma/2}$ e $z_{1-\gamma/2}$:
-    \[
-        \mathrm{IC}_{1-\gamma}(\lambda) = \left[\, \hat{\lambda} - z_{1-\gamma/2}\frac{\hat{\lambda}}{k\sqrt{n}} \;;\; \hat{\lambda} + z_{1-\gamma/2}\frac{\hat{\lambda}}{k\sqrt{n}} \,\right].
-    \]
-\end{enumerate}
+## Discussão e Limitações
 
-\subsection*{Parte B: TRVG Aproximado para $H_0: \lambda = \lambda_0$ vs. $H_1: \lambda \neq \lambda_0$}
+### Discussão
+A baixa proporção de tratamentos adequados mesmo entre gestantes diagnosticadas no pré-natal aponta fragilidades importantes na continuidade do cuidado e na efetividade da linha de atenção materno-infantil. A ausência de tendência significativa ($p > 0{,}05$) reforça a necessidade de investigar gargalos operacionais entre o diagnóstico e a conclusão do esquema terapêutico.
 
-Aqui $\Theta = (0,\infty)$, $\Theta_0 = \{\lambda_0\}$ ($r=1$ grau de liberdade) e $\hat{\lambda}_0 = \lambda_0$. Usando $\sum_{i=1}^n X_i^k = n\hat{\lambda}^k$:
-\begin{align*}
-    \ell(\hat{\lambda}) - \ell(\lambda_0)
-    &= \left[n\ln k - nk\ln\hat{\lambda} + (k-1)\sum_{i=1}^n \ln X_i - \hat{\lambda}^{-k}\sum_{i=1}^n X_i^k\right] \\
-    &\quad - \left[n\ln k - nk\ln\lambda_0 + (k-1)\sum_{i=1}^n \ln X_i - \lambda_0^{-k}\sum_{i=1}^n X_i^k\right] \\
-    &= nk\ln\!\left(\frac{\lambda_0}{\hat{\lambda}}\right) - \hat{\lambda}^{-k}(n\hat{\lambda}^k) + \lambda_0^{-k}(n\hat{\lambda}^k) \\
-    &= nk\ln\!\left(\frac{\lambda_0}{\hat{\lambda}}\right) - n + n\left(\frac{\hat{\lambda}}{\lambda_0}\right)^k.
-\end{align*}
-Multiplicando por $2$, obtemos a estat\'istica:
-\begin{align*}
-    -2\ln \Lambda(\mathbf{X}) &= 2\big[\ell(\hat{\lambda}) - \ell(\lambda_0)\big] \\
-    &= 2n\left[\left(\frac{\hat{\lambda}}{\lambda_0}\right)^k - k\ln\!\left(\frac{\hat{\lambda}}{\lambda_0}\right) - 1\right] \stackrel{a}{\sim} \chi^2_1 \quad (\text{sob } H_0).
-\end{align*}
-Portanto, a regi\~ao cr\'itica aproximada de n\'ivel $\gamma$ \'e:
-\[
-    \mathrm{RC} = \left\{\, \mathbf{x} \in (0,\infty)^n \;:\; 2n\left[\left(\frac{\hat{\lambda}}{\lambda_0}\right)^k - k\ln\!\left(\frac{\hat{\lambda}}{\lambda_0}\right) - 1\right] > \chi^2_{1,\,1-\gamma} \,\right\}.
-\]
+### Limitações
+* A base contempla apenas notificações de sífilis congênita, não abrangendo todas as gestantes com sífilis no Piauí.
+* Os dados referentes a 2025 são parciais (consolidados até julho) e sujeitos a revisão.
+* Os percentuais anuais podem apresentar diferentes graus de variabilidade em função do tamanho amostral de cada ano.
+* O teste de Mann-Kendall aplicado diretamente aos percentuais anuais não pondera o número absoluto de notificações em cada período.
+* O delineamento descritivo e ecológico impede inferir relações causais ou identificar diretamente os determinantes do tratamento inadequado ou não realizado.
 
-\section{Exemplo 2: Distribui\c{c}\~ao Gama (Forma $\alpha$ Conhecida)}
+---
 
-Seja $X_1, \dots, X_n$ amostra aleat\'oria de $\mathrm{Gama}(\alpha, \theta)$, com par\^ametro de forma $\alpha > 0$ conhecido e par\^ametro de taxa $\theta > 0$ desconhecido:
-\[
-    f(x;\theta) = \frac{\theta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\theta x}, \qquad x > 0, \quad \theta > 0.
-\]
+## Tecnologias utilizadas
+* **R:** Tratamento, análise estatística e visualização dos dados.
+* **tidyverse / dplyr:** Manipulação e limpeza de dados.
+* **ggplot2:** Elaboração de gráficos e mapas.
+* **Kendall / trend:** Análise de tendência temporal (Mann-Kendall e inclinação de Sen).
+* **Git e GitHub:** Versionamento e documentação do projeto.
 
-\subsection*{Parte A: Verossimilhan\c{c}a, EMV, Informa\c{c}\~ao de Fisher e IC Aproximado para $\theta$}
+---
 
-\begin{enumerate}
-    \item \textbf{Fun\c{c}\~ao de verossimilhan\c{c}a $L(\theta)$ e log-verossimilhan\c{c}a $\ell(\theta)$:}
-    \begin{align*}
-        L(\theta) &= \prod_{i=1}^n \frac{\theta^\alpha}{\Gamma(\alpha)} X_i^{\alpha-1} e^{-\theta X_i} \\
-        &= \frac{\theta^{n\alpha}}{[\Gamma(\alpha)]^n} \left(\prod_{i=1}^n X_i\right)^{\alpha-1} \exp\!\left(-\theta \sum_{i=1}^n X_i\right), \\[4pt]
-        \ell(\theta) &= \ln L(\theta) = n\alpha\ln\theta - n\ln\Gamma(\alpha) + (\alpha-1)\sum_{i=1}^n \ln X_i - \theta\sum_{i=1}^n X_i.
-    \end{align*}
+## Estrutura do repositório
+```text
+├── 00_download.R          # Obtenção e importação dos dados
+├── 01_tabela_momento.R    # Análise do tratamento segundo o momento do diagnóstico
+├── 02_tendencia.R         # Análise temporal (Mann-Kendall e inclinação de Sen)
+├── 03_graficos.R          # Elaboração das visualizações gráficas
+├── 04_mapa_municipios.R   # Distribuição espacial por município de residência
+└── README.md              # Documentação geral do projeto
+```
 
-    \item \textbf{EMV de $\theta$ (conta por conta):}
-    Derivando $\ell(\theta)$ em rela\c{c}\~ao a $\theta$ e igualando a zero:
-    \begin{align*}
-        \frac{\partial \ell(\theta)}{\partial \theta} &= \frac{n\alpha}{\theta} - 0 + 0 - \sum_{i=1}^n X_i = 0 \\
-        \frac{n\alpha}{\theta} &= \sum_{i=1}^n X_i \\
-        \hat{\theta} &= \frac{n\alpha}{\sum_{i=1}^n X_i} = \frac{\alpha}{\bar{X}}.
-    \end{align*}
-    Verificando a segunda derivada:
-    \[
-        \frac{\partial^2 \ell(\theta)}{\partial \theta^2} = -\frac{n\alpha}{\theta^2} \implies \ell''(\hat{\theta}) = -\frac{n\alpha}{\hat{\theta}^2} < 0 \quad (\text{pois } n, \alpha, \hat{\theta}^2 > 0).
-    \]
-    Logo, $\hat{\theta}_{\mathrm{EMV}} = \frac{\alpha}{\bar{X}}$ \'e ponto de m\'aximo global.
+---
 
-    \item \textbf{Informa\c{c}\~ao de Fisher $I_1(\theta)$ e $I_n(\theta)$:}
-    A log-densidade de uma \'unica observa\c{c}\~ao $X$ \'e:
-    \[
-        \ln f(X;\theta) = \alpha\ln\theta - \ln\Gamma(\alpha) + (\alpha-1)\ln X - \theta X.
-    \]
-    Derivando primeira e segunda vezes em rela\c{c}\~ao a $\theta$:
-    \[
-        \frac{\partial}{\partial \theta}\ln f(X;\theta) = \frac{\alpha}{\theta} - X, \qquad
-        \frac{\partial^2}{\partial \theta^2}\ln f(X;\theta) = -\frac{\alpha}{\theta^2}.
-    \]
-    Calculando a informa\c{c}\~ao de Fisher para uma observa\c{c}\~ao e para a amostra de tamanho $n$:
-    \[
-        I_1(\theta) = -\mathbb{E}_\theta\!\left[-\frac{\alpha}{\theta^2}\right] = \frac{\alpha}{\theta^2}, \qquad
-        I_n(\theta) = n\,I_1(\theta) = \frac{n\alpha}{\theta^2}.
-    \]
+## Reprodutibilidade e privacidade
+Em conformidade com as boas práticas de proteção de dados em saúde, os microdados originais não são disponibilizados neste repositório, priorizando-se o compartilhamento dos scripts, visualizações e resultados agregados. Para reproduzir as análises, basta obter os arquivos oficiais no portal do DATASUS e executar os scripts na ordem numerada com os pacotes indicados.
 
-    \item \textbf{Padroniza\c{c}\~ao para $\mathcal{N}(0,1)$ e IC aproximado de n\'ivel $1-\gamma$:}
-    Invertendo $I_n(\theta)$, temos $[I_n(\theta)]^{-1} = \frac{\theta^2}{n\alpha}$. Padronizando $\hat{\theta}$ e substituindo $\theta$ por $\hat{\theta}$ no denominador:
-    \[
-        Z = \frac{\hat{\theta} - \theta}{\sqrt{\frac{\hat{\theta}^2}{n\alpha}}} = \frac{\hat{\theta} - \theta}{\frac{\hat{\theta}}{\sqrt{n\alpha}}} \stackrel{a}{\sim} \mathcal{N}(0,1).
-    \]
-    Isolando $\theta$ entre $-z_{1-\gamma/2}$ e $z_{1-\gamma/2}$:
-    \begin{align*}
-        -z_{1-\gamma/2} &\le \frac{\hat{\theta} - \theta}{\frac{\hat{\theta}}{\sqrt{n\alpha}}} \le z_{1-\gamma/2} \\
-        -z_{1-\gamma/2}\frac{\hat{\theta}}{\sqrt{n\alpha}} &\le \hat{\theta} - \theta \le z_{1-\gamma/2}\frac{\hat{\theta}}{\sqrt{n\alpha}} \\
-        \hat{\theta} - z_{1-\gamma/2}\frac{\hat{\theta}}{\sqrt{n\alpha}} &\le \theta \le \hat{\theta} + z_{1-\gamma/2}\frac{\hat{\theta}}{\sqrt{n\alpha}}.
-    \]
-    Portanto:
-    \[
-        \mathrm{IC}_{1-\gamma}(\theta) = \left[\, \hat{\theta} - z_{1-\gamma/2}\frac{\hat{\theta}}{\sqrt{n\alpha}} \;;\; \hat{\theta} + z_{1-\gamma/2}\frac{\hat{\theta}}{\sqrt{n\alpha}} \,\right], \quad \text{com } \hat{\theta} = \frac{\alpha}{\bar{X}}.
-    \]
-\end{enumerate}
+---
 
-\subsection*{Parte B: TRVG Aproximado para $H_0: \theta = \theta_0$ vs. $H_1: \theta \neq \theta_0$}
+## Conclusão
+Observou-se elevada proporção de tratamento materno inadequado ou não realizado nos casos notificados de sífilis congênita no Piauí entre 2015 e 2025. Entre as mães diagnosticadas durante o pré-natal, apenas 5,9% tiveram tratamento adequado, e a série histórica de 2015 a 2024 apresentou oscilações sem tendência monotônica estatisticamente significativa ao nível de 5% (Mann-Kendall; $p = 0{,}108$), apesar da inclinação positiva estimada por Sen ($+0{,}47$ p.p./ano). Os achados evidenciam a urgência de investigar e superar as barreiras assistenciais que impedem a efetivação do tratamento oportuno após o diagnóstico no pré-natal.
 
-Aqui $\Theta = (0,\infty)$, $\Theta_0 = \{\theta_0\}$ ($r=1$ grau de liberdade) e $\hat{\theta}_0 = \theta_0$. Da equa\c{c}\~ao do EMV, temos $\sum_{i=1}^n X_i = \frac{n\alpha}{\hat{\theta}}$. Calculando a diferen\c{c}a $\ell(\hat{\theta}) - \ell(\theta_0)$ passo a passo:
-\begin{align*}
-    \ell(\hat{\theta}) - \ell(\theta_0)
-    &= \left[n\alpha\ln\hat{\theta} - n\ln\Gamma(\alpha) + (\alpha-1)\sum_{i=1}^n \ln X_i - \hat{\theta}\sum_{i=1}^n X_i\right] \\
-    &\quad - \left[n\alpha\ln\theta_0 - n\ln\Gamma(\alpha) + (\alpha-1)\sum_{i=1}^n \ln X_i - \theta_0\sum_{i=1}^n X_i\right] \\
-    &= n\alpha\ln\hat{\theta} - n\alpha\ln\theta_0 - (\hat{\theta} - \theta_0)\sum_{i=1}^n X_i \\
-    &= n\alpha\ln\!\left(\frac{\hat{\theta}}{\theta_0}\right) - (\hat{\theta} - \theta_0)\left(\frac{n\alpha}{\hat{\theta}}\right) \\
-    &= n\alpha\left[\ln\!\left(\frac{\hat{\theta}}{\theta_0}\right) - \frac{\hat{\theta} - \theta_0}{\hat{\theta}}\right] \\
-    &= n\alpha\left[\ln\!\left(\frac{\hat{\theta}}{\theta_0}\right) - 1 + \frac{\theta_0}{\hat{\theta}}\right].
-\end{align*}
-Multiplicando por $2$, obtemos a estat\'istica do teste:
-\begin{align*}
-    -2\ln \Lambda(\mathbf{X}) &= 2\big[\ell(\hat{\theta}) - \ell(\theta_0)\big] \\
-    &= 2n\alpha\left[\frac{\theta_0}{\hat{\theta}} - \ln\!\left(\frac{\theta_0}{\hat{\theta}}\right) - 1\right] \stackrel{a}{\sim} \chi^2_1 \quad (\text{sob } H_0).
-\end{align*}
-Portanto, ao n\'ivel aproximado $\gamma$, rejeita-se $H_0$ se $\mathbf{X} \in \mathrm{RC}$, onde:
-\[
-    \mathrm{RC} = \left\{\, \mathbf{x} \in (0,\infty)^n \;:\; 2n\alpha\left[\frac{\theta_0}{\hat{\theta}} - \ln\!\left(\frac{\theta_0}{\hat{\theta}}\right) - 1\right] > \chi^2_{1,\,1-\gamma} \,\right\}.
-\]
+---
 
-\end{document}
+## Referências
+* Ministério da Saúde. Departamento de Informática do SUS (DATASUS).
+* Ministério da Saúde. Sistema de Informação de Agravos de Notificação (SINAN) — Sífilis Congênita.
+* Ministério da Saúde. Dicionário de Dados e Instrutivo de Preenchimento da Ficha de Notificação/Investigação de Sífilis Congênita.
